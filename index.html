@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master AI Engineering Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f;
+    --surface: #0c1018;
+    --surface-2: #111827;
+    --border: rgba(255,255,255,0.06);
+    --border-bright: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #00e5ff;
+    --accent-2: #7c3aed;
+    --accent-3: #f59e0b;
+    --accent-4: #10b981;
+    --accent-5: #ef4444;
+    --grad-1: linear-gradient(135deg, #00e5ff22, #7c3aed22);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 5rem 0 4rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ─── OUTCOME STRIP ─── */
+  .outcomes {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .outcomes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .outcome-pill {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .outcome-pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─── PHASES ─── */
+  .phases-section { padding: 4rem 0; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .phase-block {
+    margin-bottom: 3rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .phase-block:hover { border-color: var(--border-bright); }
+
+  .phase-header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    cursor: pointer;
+    background: var(--surface);
+    user-select: none;
+    justify-content: space-between;
+  }
+  .phase-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .phase-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .phase-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chevron {
+    width: 18px; height: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .phase-block.open .chevron { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 2rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .phase-block.open .phase-body { display: block; }
+
+  .phase-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    padding: 1.25rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Days inside phase */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .day-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .day-card:hover { border-color: var(--border-bright); background: #0a0e18; }
+  .day-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .day-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+  .day-topics {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .day-topics li {
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .day-topics li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-size: 0.6rem;
+    opacity: 0.5;
+    top: 0.05em;
+  }
+
+  /* Homework block */
+  .hw-block {
+    background: rgba(245, 158, 11, 0.05);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .hw-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-3);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hw-block p {
+    font-size: 0.82rem;
+    color: #c4a66b;
+    line-height: 1.6;
+  }
+
+  /* Tools */
+  .tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .tool-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    color: var(--muted);
+  }
+
+  /* ─── SKILLS MATRIX ─── */
+  .skills-section {
+    padding: 3rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+  .skill-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .skill-bar-row {
+    margin-bottom: 0.75rem;
+  }
+  .skill-bar-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .skill-bar-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 3rem 0;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .footer-rule {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 3rem 0 2.5rem; }
+    .phase-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    .days-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+
+  /* Animate bars on load */
+  @keyframes fillBar { from { width: 0; } }
+
+  /* Status badge */
+  .status-done {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-4);
+    border: 1px solid rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.07);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">Master AI Engineering · 2025 Edition</div>
+    <h1>Become an<br><span>AI Engineer</span><br>Companies Fight Over</h1>
+    <p class="hero-sub">A complete, zero-to-production course built for the age of AI. Not just theory — architecture, agents, automation, and real deployments that get you hired.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">10</div>
+        <div class="stat-label">Phases</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">40+</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">16</div>
+        <div class="stat-label">Weeks</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Career Shelf Life</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── OUTCOME STRIP ─── -->
+<section class="outcomes">
+  <div class="wrap">
+    <div class="outcomes-grid">
+      <div class="outcome-pill"><span class="dot" style="background:var(--accent)"></span>Build & deploy RAG pipelines</div>
+      <div class="outcome-pill"><span class="dot" style="background:var(--accent-2)"></span>Design multi-agent systems</div>
+      <div class="outcome-pill"><span class="dot" style="background:var(--accent-3)"></span>Master MCP & tool creation</div>
+      <div class="outcome-pill"><span class="dot" style="background:var(--accent-4)"></span>AI automation with n8n/Make</div>
+      <div class="outcome-pill"><span class="dot" style="background:var(--accent-5)"></span>Production AI engineering</div>
+      <div class="outcome-pill"><span class="dot" style="background:#a78bfa"></span>Portfolio to land any job</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CURRICULUM ─── -->
+<section class="phases-section">
+  <div class="wrap">
+    <div class="section-label">Full Curriculum</div>
+
+    <!-- PHASE 1 -->
+    <div class="phase-block open" data-phase="1">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(0,229,255,0.1);color:var(--accent);border:1px solid rgba(0,229,255,0.25)">Phase 01</span>
+          <div>
+            <div class="phase-title">AI Foundations & Mental Models</div>
+            <div style="margin-top:0.25rem; display:flex; gap:0.5rem; align-items:center;">
+              <span class="phase-meta">Weeks 1–2 · 5 Sessions</span>
+              <span class="status-done">✓ In Progress</span>
+            </div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Build unshakeable first principles. Understand how AI models actually think, what they can and can't do, and how to frame every AI conversation as a system design problem. Without this foundation, everything else is guesswork.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent)">Day 1 ✓ Complete</div>
+            <div class="day-title">AI Systems Architecture</div>
+            <ul class="day-topics">
+              <li>Traditional vs probabilistic programming</li>
+              <li>AI → ML → DL → GenAI stack</li>
+              <li>Discriminative vs Generative AI</li>
+              <li>LLMs: next-token prediction engine</li>
+              <li>Prompting as system configuration</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent)">Day 2 ✓ Complete</div>
+            <div class="day-title">Structured Output Architecture</div>
+            <ul class="day-topics">
+              <li>JSON Schema & responseSchema API</li>
+              <li>Bridging AI to legacy databases</li>
+              <li>Type-safe AI output design</li>
+              <li>The "Intern" mental model for LLMs</li>
+              <li>Interactive prompt sandbox</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent)">Day 3 ✓ Lab Day</div>
+            <div class="day-title">AI Architect's Trial — Local Full-Stack App</div>
+            <ul class="day-topics">
+              <li>PHP + SQLite + Tailwind</li>
+              <li>Antigravity IDE agent workflow</li>
+              <li>Prompt-driven architecture</li>
+              <li>Lead Tracker (mini-CRM) build</li>
+              <li>Auth, sessions, CRUD</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--muted)">Day 4</div>
+            <div class="day-title">The AI Model Landscape</div>
+            <ul class="day-topics">
+              <li>OpenAI vs Anthropic vs Google vs Meta</li>
+              <li>Context windows & how they affect design</li>
+              <li>Tokens: what they are, how to count & optimize cost</li>
+              <li>Temperature, top-p, top-k demystified</li>
+              <li>Choosing the right model for each task</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--muted)">Day 5</div>
+            <div class="day-title">AI Ethics, Hallucinations & Limitations</div>
+            <ul class="day-topics">
+              <li>Why models hallucinate and how to mitigate it</li>
+              <li>Grounding techniques (RAG preview)</li>
+              <li>Responsible AI in production</li>
+              <li>Bias, safety filters & jailbreaking risks</li>
+              <li>What to tell clients about AI reliability</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Capstone</div>
+          <p>Using the Lead Tracker CRM from Day 3, inject a single AI call: a button that takes a raw email pasted by the user and auto-fills the lead form fields using structured JSON output. Deploy it locally and record a 2-minute Loom demo.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">Gemini API</span><span class="tool-chip">OpenAI API</span><span class="tool-chip">Antigravity IDE</span><span class="tool-chip">PHP</span><span class="tool-chip">SQLite</span><span class="tool-chip">Tailwind CSS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase-block" data-phase="2">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(124,58,237,0.1);color:#a78bfa;border:1px solid rgba(124,58,237,0.25)">Phase 02</span>
+          <div>
+            <div class="phase-title">Advanced Prompt Engineering</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 2–3 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Prompting is the primary programming language of the AI era. This phase moves beyond basic prompts into architectural-level design patterns that experienced engineers use to build reliable, production-grade AI features.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#a78bfa">Day 6</div>
+            <div class="day-title">Chain of Thought & Reasoning Techniques</div>
+            <ul class="day-topics">
+              <li>Zero-shot vs Few-shot prompting</li>
+              <li>Chain of Thought (CoT) — step-by-step reasoning</li>
+              <li>Tree of Thought for complex decisions</li>
+              <li>Self-consistency prompting</li>
+              <li>When to use each technique</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#a78bfa">Day 7</div>
+            <div class="day-title">System Prompts as Product Architecture</div>
+            <ul class="day-topics">
+              <li>Anatomy of a production system prompt</li>
+              <li>Role, context, constraints, format</li>
+              <li>Persona injection for brand voice</li>
+              <li>Dynamic system prompts with variables</li>
+              <li>Multi-tenant prompt design</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#a78bfa">Day 8</div>
+            <div class="day-title">Meta-Prompting & Prompt Chaining</div>
+            <ul class="day-topics">
+              <li>Using AI to write better prompts</li>
+              <li>Prompt chaining: output of one → input of next</li>
+              <li>Sequential vs parallel chains</li>
+              <li>Error recovery in chains</li>
+              <li>Building reusable prompt components</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#a78bfa">Day 9</div>
+            <div class="day-title">Prompt Security & Injection Attacks</div>
+            <ul class="day-topics">
+              <li>What is prompt injection?</li>
+              <li>Direct vs indirect injection attacks</li>
+              <li>Input sanitization strategies</li>
+              <li>Constitutional AI & guardrails</li>
+              <li>Real-world attack patterns to defend against</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#a78bfa">Day 10 · Lab</div>
+            <div class="day-title">Build Your Personal Prompt Library</div>
+            <ul class="day-topics">
+              <li>Architect a reusable prompt repo</li>
+              <li>Version control for prompts</li>
+              <li>Prompt testing & A/B comparison</li>
+              <li>Benchmark: quality vs token cost</li>
+              <li>Build a simple prompt management UI</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Build a "Prompt Engineer Toolkit" — a simple web page where you can switch between 3 different system prompt versions for the same task (e.g., customer support) and compare the outputs side by side. Use the Gemini or OpenAI API directly.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">Claude API</span><span class="tool-chip">OpenAI API</span><span class="tool-chip">Gemini API</span><span class="tool-chip">PromptLayer</span><span class="tool-chip">Cursor IDE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase-block" data-phase="3">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(245,158,11,0.1);color:var(--accent-3);border:1px solid rgba(245,158,11,0.25)">Phase 03</span>
+          <div>
+            <div class="phase-title">AI API Mastery & Function Calling</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 3–4 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">This is where you become an API architect. Function calling (tool use) is the single most powerful feature in modern AI development — it's the bridge that lets an LLM interact with your real systems, databases, and external services.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-3)">Day 11</div>
+            <div class="day-title">API Deep Dive: OpenAI, Claude & Gemini</div>
+            <ul class="day-topics">
+              <li>API authentication, keys & security</li>
+              <li>Request/response anatomy</li>
+              <li>Streaming responses (real-time output)</li>
+              <li>Error handling, retries & rate limits</li>
+              <li>Cost tracking & token budgeting</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-3)">Day 12</div>
+            <div class="day-title">Function Calling / Tool Use</div>
+            <ul class="day-topics">
+              <li>What is function calling and why it matters</li>
+              <li>Defining tools with JSON Schema</li>
+              <li>The tool call → execution → result loop</li>
+              <li>Parallel tool calls</li>
+              <li>Connecting AI to a live database</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-3)">Day 13</div>
+            <div class="day-title">Multimodal AI — Vision & Audio</div>
+            <ul class="day-topics">
+              <li>Sending images to the API (base64 vs URL)</li>
+              <li>Vision use cases: receipts, documents, UI screenshots</li>
+              <li>Text-to-Speech & Speech-to-Text APIs</li>
+              <li>Building a voice-enabled interface</li>
+              <li>Multimodal prompt design patterns</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-3)">Day 14</div>
+            <div class="day-title">Multi-Provider Routing & Fallbacks</div>
+            <ul class="day-topics">
+              <li>Why you should never rely on a single provider</li>
+              <li>Building a model router (OpenAI → Claude fallback)</li>
+              <li>Cost-based routing: cheap model first, smart model if needed</li>
+              <li>LiteLLM as a universal adapter</li>
+              <li>Response caching to cut API costs by 60%+</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-3)">Day 15 · Lab</div>
+            <div class="day-title">Build an AI-Powered Backend API</div>
+            <ul class="day-topics">
+              <li>Use Cursor to scaffold a Node/PHP backend</li>
+              <li>Expose AI endpoints with proper auth</li>
+              <li>Connect to a real database via function calling</li>
+              <li>Add streaming to the frontend</li>
+              <li>Deploy to Vercel / Railway</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Upgrade the Day 3 Lead Tracker: Add a "Smart Search" feature powered by function calling. User asks natural language ("Show me all leads from real estate companies added this week") — the AI translates it into a real database query and returns the results. The AI never touches the data directly; it only generates the query parameters.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">OpenAI Functions</span><span class="tool-chip">Claude Tool Use</span><span class="tool-chip">LiteLLM</span><span class="tool-chip">Vercel</span><span class="tool-chip">Railway</span><span class="tool-chip">Cursor</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4 -->
+    <div class="phase-block" data-phase="4">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(16,185,129,0.1);color:var(--accent-4);border:1px solid rgba(16,185,129,0.25)">Phase 04</span>
+          <div>
+            <div class="phase-title">RAG Pipelines — Your Private AI Brain</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 5–6 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">RAG (Retrieval-Augmented Generation) is the #1 most in-demand AI skill in enterprise right now. Every company has private data — internal docs, PDFs, databases, wikis — and they need AI that knows their business, not just the internet. You will build that.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-4)">Day 16</div>
+            <div class="day-title">Embeddings — Teaching AI to Understand Meaning</div>
+            <ul class="day-topics">
+              <li>What are vector embeddings?</li>
+              <li>Semantic similarity vs keyword search</li>
+              <li>Embedding models: text-embedding-3, nomic-embed</li>
+              <li>Visualizing high-dimensional space</li>
+              <li>Cosine similarity: the math in plain English</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-4)">Day 17</div>
+            <div class="day-title">Vector Databases</div>
+            <ul class="day-topics">
+              <li>Pinecone, Chroma, Qdrant, Supabase pgvector</li>
+              <li>When to use each (cloud vs local)</li>
+              <li>Indexing, namespaces & metadata filtering</li>
+              <li>Hybrid search: semantic + keyword combined</li>
+              <li>Storing and querying your first vector DB</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-4)">Day 18</div>
+            <div class="day-title">Building the RAG Pipeline</div>
+            <ul class="day-topics">
+              <li>Document ingestion strategies (PDF, DOCX, URL, DB)</li>
+              <li>Chunking: fixed-size vs semantic vs hierarchical</li>
+              <li>The retrieve → rerank → generate loop</li>
+              <li>Context window stuffing vs precision retrieval</li>
+              <li>LangChain & LlamaIndex as orchestrators</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-4)">Day 19</div>
+            <div class="day-title">No-Code RAG with Flowise & Dify</div>
+            <ul class="day-topics">
+              <li>Visual RAG pipeline builders for rapid deployment</li>
+              <li>Flowise: drag-and-drop chain building</li>
+              <li>Connecting to Supabase, Notion, Google Drive</li>
+              <li>Exposing your RAG system as an API</li>
+              <li>When to use visual builders vs code</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:var(--accent-4)">Day 20 · Lab</div>
+            <div class="day-title">Build a Company Knowledge Chatbot</div>
+            <ul class="day-topics">
+              <li>Ingest 10 product/company PDF documents</li>
+              <li>Build a chat interface with source citations</li>
+              <li>Add conversation memory</li>
+              <li>Prevent hallucination with "I don't know" guardrails</li>
+              <li>Deploy and share a live link</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Build a RAG-powered chatbot for a real Indian real estate developer (pick any publicly listed company). Ingest their RERA filings, brochures, and FAQ documents. The bot should answer questions about project timelines, pricing, and amenities — with citations. This is immediately deployable to clients.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">LangChain</span><span class="tool-chip">LlamaIndex</span><span class="tool-chip">Flowise</span><span class="tool-chip">Pinecone</span><span class="tool-chip">Supabase</span><span class="tool-chip">Chroma</span><span class="tool-chip">Dify</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 5 -->
+    <div class="phase-block" data-phase="5">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.25)">Phase 05</span>
+          <div>
+            <div class="phase-title">AI Agents & Multi-Agent Systems</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 7–8 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Agents are the future of AI engineering — systems that don't just answer questions but autonomously plan, use tools, call APIs, and complete complex multi-step tasks. This is where AI goes from assistant to co-worker.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#f87171">Day 21</div>
+            <div class="day-title">Agent Architecture Fundamentals</div>
+            <ul class="day-topics">
+              <li>What makes an AI an "agent" (perception → reason → act)</li>
+              <li>ReAct pattern: Reasoning + Acting loops</li>
+              <li>Plan-and-Execute vs ReAct comparison</li>
+              <li>Memory types: in-context, external, episodic</li>
+              <li>When agents are overkill (and when they're essential)</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f87171">Day 22</div>
+            <div class="day-title">Tool Creation & Custom Skills</div>
+            <ul class="day-topics">
+              <li>Designing tools/skills for your agent</li>
+              <li>Structured tool definitions with JSON Schema</li>
+              <li>Web search, calculator, code execution tools</li>
+              <li>Database query tools (safe read-only patterns)</li>
+              <li>Error handling: what happens when a tool fails</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f87171">Day 23</div>
+            <div class="day-title">MCP — Model Context Protocol</div>
+            <ul class="day-topics">
+              <li>What is MCP and why it's becoming the standard</li>
+              <li>MCP servers vs MCP clients</li>
+              <li>Building your own MCP server</li>
+              <li>Connecting Claude Desktop / Cursor via MCP</li>
+              <li>MCP + local tools: filesystem, browser, databases</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f87171">Day 24</div>
+            <div class="day-title">Multi-Agent Systems</div>
+            <ul class="day-topics">
+              <li>Why multiple specialized agents beat one big agent</li>
+              <li>Orchestrator → Subagent architecture</li>
+              <li>CrewAI: roles, goals, backstory patterns</li>
+              <li>LangGraph: stateful agent workflows</li>
+              <li>Communication protocols between agents</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f87171">Day 25 · Lab</div>
+            <div class="day-title">Build a Research Agent</div>
+            <ul class="day-topics">
+              <li>Agent that searches web + reads URLs + summarizes</li>
+              <li>Add a "write to file" tool for saving results</li>
+              <li>Multi-agent: Researcher → Critic → Writer</li>
+              <li>Expose as a webhook endpoint</li>
+              <li>Frontend: type a topic, get a structured report</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Build a "Sales Intelligence Agent" for Lumia Digital: given a company name, the agent researches it online, finds the decision-maker's details, scores their web presence (no website? low score = hot lead), and saves a structured report to your CRM database — fully automated, zero human input after trigger.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">LangGraph</span><span class="tool-chip">CrewAI</span><span class="tool-chip">MCP</span><span class="tool-chip">Claude Desktop</span><span class="tool-chip">AutoGen</span><span class="tool-chip">OpenAgents</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 6 -->
+    <div class="phase-block" data-phase="6">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.25)">Phase 06</span>
+          <div>
+            <div class="phase-title">AI Automation & Workflow Engineering</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 9–10 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Most AI value in companies isn't in chatbots — it's in automation. An AI that quietly runs overnight, processes 500 documents, sends personalised follow-up emails, and updates your CRM is worth 10x a chatbot. This phase is where you build that.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#fbbf24">Day 26</div>
+            <div class="day-title">n8n — Open Source Automation Mastery</div>
+            <ul class="day-topics">
+              <li>n8n architecture: nodes, workflows, triggers</li>
+              <li>AI nodes: LLM, vector store, embeddings</li>
+              <li>Webhook triggers for real-time automation</li>
+              <li>Scheduling: cron-based batch workflows</li>
+              <li>Self-hosting n8n vs cloud</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#fbbf24">Day 27</div>
+            <div class="day-title">AI Automations with Make.com & Zapier</div>
+            <ul class="day-topics">
+              <li>Make.com scenarios with AI modules</li>
+              <li>Zapier + OpenAI action chains</li>
+              <li>Connecting to 3000+ apps without code</li>
+              <li>Error handling in automation chains</li>
+              <li>When n8n vs Make vs Zapier (cost vs control)</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#fbbf24">Day 28</div>
+            <div class="day-title">AI-Powered WhatsApp & Email Automation</div>
+            <ul class="day-topics">
+              <li>WhatsApp Business API + AI routing</li>
+              <li>Twilio / WaAPI integration patterns</li>
+              <li>Email parsing and AI-powered triage</li>
+              <li>Personalized outreach at scale</li>
+              <li>Resend / SendGrid + AI content generation</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#fbbf24">Day 29</div>
+            <div class="day-title">Data Pipelines & AI Processing</div>
+            <ul class="day-topics">
+              <li>Batch processing large document sets</li>
+              <li>ETL pipelines with AI transformation steps</li>
+              <li>Parallel processing with queues (BullMQ)</li>
+              <li>AI enrichment of CSV/database records</li>
+              <li>Cost-optimized batch API calls</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#fbbf24">Day 30 · Lab</div>
+            <div class="day-title">End-to-End Automation System</div>
+            <ul class="day-topics">
+              <li>Ingest RERA CSV → AI enriches each row</li>
+              <li>Score each lead with AI (1-10 urgency)</li>
+              <li>Personalized WhatsApp message per lead</li>
+              <li>Update CRM database with results</li>
+              <li>Nightly scheduled run with summary email</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Build the complete Lumia Digital outreach automation: RERA CSV in → AI scores leads → generates personalised demo website concept → sends WhatsApp message with a Vercel preview link. Full pipeline using n8n. This is a live, billable deliverable.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">n8n</span><span class="tool-chip">Make.com</span><span class="tool-chip">Zapier</span><span class="tool-chip">WaAPI</span><span class="tool-chip">Resend</span><span class="tool-chip">BullMQ</span><span class="tool-chip">Airtable</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 7 -->
+    <div class="phase-block" data-phase="7">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.25)">Phase 07</span>
+          <div>
+            <div class="phase-title">AI-Powered CLIs & Developer Tooling</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Week 11 · 4 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">The terminal is not dead — it's being supercharged. AI-powered CLIs are how senior engineers multiply their output. Claude Code, Cursor, and custom shell tools let you manage entire codebases, systems, and deployments through natural language.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#818cf8">Day 31</div>
+            <div class="day-title">Claude Code & AI-Native IDEs</div>
+            <ul class="day-topics">
+              <li>Claude Code: terminal-first AI engineer</li>
+              <li>Cursor, Windsurf: IDE-level agent use</li>
+              <li>Context feeding: CLAUDE.md / .cursorrules</li>
+              <li>Agentic coding: multi-file refactors via prompt</li>
+              <li>Git integration and AI-powered code review</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#818cf8">Day 32</div>
+            <div class="day-title">Building Your Own AI CLI Tool</div>
+            <ul class="day-topics">
+              <li>Shell scripts + AI API = supercharged automation</li>
+              <li>Building a CLI with Commander.js / Click</li>
+              <li>Streaming AI output in the terminal</li>
+              <li>AI-powered git commit message generator</li>
+              <li>Publishing your CLI as an npm package</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#818cf8">Day 33</div>
+            <div class="day-title">AI in DevOps & CI/CD</div>
+            <ul class="day-topics">
+              <li>AI-powered PR reviews in GitHub Actions</li>
+              <li>Automated test generation from code changes</li>
+              <li>AI log analysis & error summarization</li>
+              <li>Deployment scripts with AI validation</li>
+              <li>AI-generated changelogs and release notes</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#818cf8">Day 34 · Lab</div>
+            <div class="day-title">Build an AI Dev Assistant CLI</div>
+            <ul class="day-topics">
+              <li>CLI that reads your project files and answers questions</li>
+              <li>AI command: "explain this error" from stderr</li>
+              <li>AI command: "refactor this function" from file path</li>
+              <li>AI command: "write tests for this file"</li>
+              <li>Integrate into your daily dev workflow</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Create and publish a CLI tool called "lumia-dev" with 3 commands powered by AI: (1) "analyze" — reads a PHP/JS file and suggests improvements, (2) "commit" — generates a conventional commit message from git diff, (3) "brief" — turns a 1-line client request into a full project spec document.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">Claude Code</span><span class="tool-chip">Cursor</span><span class="tool-chip">Windsurf</span><span class="tool-chip">GitHub Actions</span><span class="tool-chip">Commander.js</span><span class="tool-chip">npm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 8 -->
+    <div class="phase-block" data-phase="8">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(20,184,166,0.1);color:#2dd4bf;border:1px solid rgba(20,184,166,0.25)">Phase 08</span>
+          <div>
+            <div class="phase-title">Production AI — Evals, Monitoring & Scale</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 12–13 · 5 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">Anyone can build an AI demo. Very few can run AI in production without it breaking, hallucinating, or costing 10x what it should. This phase is what separates a junior AI developer from a senior AI engineer that companies pay ₹30–80 LPA for.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#2dd4bf">Day 35</div>
+            <div class="day-title">Evals — Testing AI Like Software</div>
+            <ul class="day-topics">
+              <li>Why traditional testing doesn't work for AI</li>
+              <li>LLM-as-judge: using AI to evaluate AI</li>
+              <li>Building an eval dataset (golden set)</li>
+              <li>Automated regression testing for prompts</li>
+              <li>Tools: Braintrust, LangSmith, PromptFoo</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#2dd4bf">Day 36</div>
+            <div class="day-title">Observability & AI Monitoring</div>
+            <ul class="day-topics">
+              <li>Tracing AI calls (latency, tokens, cost)</li>
+              <li>LangSmith and Helicone dashboards</li>
+              <li>Alerting on hallucination rate spikes</li>
+              <li>User feedback loops (thumbs up/down → training data)</li>
+              <li>Debugging a failing prompt in production</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#2dd4bf">Day 37</div>
+            <div class="day-title">Cost Optimization & Caching</div>
+            <ul class="day-topics">
+              <li>Semantic caching (GPTCache, Redis)</li>
+              <li>Prompt compression techniques</li>
+              <li>Model tiering: haiku/flash for cheap tasks</li>
+              <li>Prompt caching (Anthropic extended prefix cache)</li>
+              <li>Real case study: cutting AI costs 70%</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#2dd4bf">Day 38</div>
+            <div class="day-title">Fine-Tuning & Custom Models</div>
+            <ul class="day-topics">
+              <li>When NOT to fine-tune (answer: usually)</li>
+              <li>When fine-tuning makes sense (style, domain vocab)</li>
+              <li>Preparing a fine-tuning dataset</li>
+              <li>OpenAI fine-tuning API walk-through</li>
+              <li>LoRA fine-tuning with open-source models</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#2dd4bf">Day 39</div>
+            <div class="day-title">AI App Deployment Architecture</div>
+            <ul class="day-topics">
+              <li>Vercel Edge + Streaming architecture</li>
+              <li>Railway / Fly.io for backend AI services</li>
+              <li>Serverless vs container for AI workloads</li>
+              <li>Environment secrets & API key management</li>
+              <li>Production checklist: security, rate limiting, CORS</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Set up a production monitoring dashboard for any AI feature you've built in a previous phase. Instrument it with LangSmith or Helicone. Write an eval suite with 20 test cases. Prove it doesn't regress when you change the prompt. Document your production readiness checklist.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">LangSmith</span><span class="tool-chip">Helicone</span><span class="tool-chip">Braintrust</span><span class="tool-chip">PromptFoo</span><span class="tool-chip">GPTCache</span><span class="tool-chip">Fly.io</span><span class="tool-chip">Railway</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 9 -->
+    <div class="phase-block" data-phase="9">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:rgba(244,114,182,0.1);color:#f472b6;border:1px solid rgba(244,114,182,0.25)">Phase 09</span>
+          <div>
+            <div class="phase-title">Frontier AI — Staying Ahead of the Curve</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Week 14 · 4 Sessions</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">The AI landscape moves fast. This phase isn't a "current trends" lecture — it's a framework for how to learn continuously and evaluate new tools before the market does. Engineers who master this mindset stay relevant for 15+ years.</p>
+        <div class="days-grid">
+          <div class="day-card">
+            <div class="day-label" style="color:#f472b6">Day 40</div>
+            <div class="day-title">Computer Use & Browser Agents</div>
+            <ul class="day-topics">
+              <li>Claude Computer Use API</li>
+              <li>Browser automation: Playwright + AI</li>
+              <li>Stagehand & BrowserBase for web agents</li>
+              <li>AI-driven UI testing</li>
+              <li>Real use cases: form filling, scraping, QA</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f472b6">Day 41</div>
+            <div class="day-title">Voice AI & Realtime APIs</div>
+            <ul class="day-topics">
+              <li>OpenAI Realtime API (speech-to-speech)</li>
+              <li>ElevenLabs voice cloning</li>
+              <li>Building a voice agent with interruption handling</li>
+              <li>Deepgram for low-latency transcription</li>
+              <li>Voice AI for customer service automation</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f472b6">Day 42</div>
+            <div class="day-title">AI Image & Video Generation for Products</div>
+            <ul class="day-topics">
+              <li>DALL-E 3 & Flux for product imagery</li>
+              <li>Consistent character / brand asset generation</li>
+              <li>Automated social media content pipelines</li>
+              <li>Runway / Kling for video generation</li>
+              <li>Building an AI creative studio for clients</li>
+            </ul>
+          </div>
+          <div class="day-card">
+            <div class="day-label" style="color:#f472b6">Day 43</div>
+            <div class="day-title">How to Stay Relevant: The Learning System</div>
+            <ul class="day-topics">
+              <li>Evaluating a new AI tool in under 1 hour</li>
+              <li>Signal sources: arXiv, Hugging Face, Twitter/X lists</li>
+              <li>Building your personal AI lab (local + cloud)</li>
+              <li>Writing about AI to build your personal brand</li>
+              <li>The "T-shaped" AI engineer career path</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hw-block">
+          <div class="hw-label">⚡ Phase Assignment</div>
+          <p>Pick any AI tool that launched in the past 3 months. Build one working demo using it. Write a 500-word technical brief: what it does, when to use it vs existing tools, and one real business use case in the Indian market. Publish it on LinkedIn or a personal blog.</p>
+        </div>
+        <div class="tools-row">
+          <span class="tool-chip">Computer Use API</span><span class="tool-chip">Stagehand</span><span class="tool-chip">ElevenLabs</span><span class="tool-chip">Deepgram</span><span class="tool-chip">Flux</span><span class="tool-chip">Runway</span><span class="tool-chip">OpenAI Realtime</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 10 -->
+    <div class="phase-block" data-phase="10">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-header-left">
+          <span class="phase-tag" style="background:linear-gradient(135deg, rgba(0,229,255,0.15), rgba(124,58,237,0.15));color:var(--text);border:1px solid rgba(255,255,255,0.15)">Phase 10</span>
+          <div>
+            <div class="phase-title">Capstone — Build Your AI Portfolio Product</div>
+            <div style="margin-top:0.25rem;"><span class="phase-meta">Weeks 15–16 · Final Project</span></div>
+          </div>
+        </div>
+        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="phase-body">
+        <p class="phase-desc">The final phase isn't a class — it's a build sprint. You will design and deploy a complete, production-ready AI product from scratch using everything you've learned. This is what goes on your resume, your GitHub, and your portfolio. This is what gets you hired.</p>
+        <div class="days-grid">
+          <div class="day-card" style="border-color:rgba(0,229,255,0.2)">
+            <div class="day-label" style="color:var(--accent)">Week 15</div>
+            <div class="day-title">Design, Architecture & First Build</div>
+            <ul class="day-topics">
+              <li>Choose your capstone (options below)</li>
+              <li>Write a 1-page Architecture Decision Record (ADR)</li>
+              <li>Design the data model and AI integration points</li>
+              <li>Build the core AI feature first (RAG, agent, or automation)</li>
+              <li>Daily check-in & unblocking sessions</li>
+            </ul>
+          </div>
+          <div class="day-card" style="border-color:rgba(124,58,237,0.2)">
+            <div class="day-label" style="color:#a78bfa">Week 16</div>
+            <div class="day-title">Polish, Deploy & Present</div>
+            <ul class="day-topics">
+              <li>Add eval suite + monitoring dashboard</li>
+              <li>Deploy to a live public URL</li>
+              <li>Record a 5-minute product demo video</li>
+              <li>Write a technical case study (LinkedIn post)</li>
+              <li>Peer presentation + feedback session</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; padding:1.25rem; background:var(--bg); border:1px solid var(--border-bright); border-radius:8px;">
+          <div style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Capstone Options — Choose One</div>
+          <div style="display:grid; gap:0.75rem;">
+            <div style="padding:0.75rem 1rem; border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+              <strong style="color:var(--text)">Option A · AI Sales Automation Platform</strong>
+              <p style="color:var(--muted); margin-top:0.25rem; font-size:0.75rem;">Full pipeline: scrape RERA leads → AI enrichment → personalized outreach → RAG chatbot for follow-ups → analytics dashboard. (Directly productize Lumia Digital's workflow.)</p>
+            </div>
+            <div style="padding:0.75rem 1rem; border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+              <strong style="color:var(--text)">Option B · AI Tutoring Platform (Multi-Agent)</strong>
+              <p style="color:var(--muted); margin-top:0.25rem; font-size:0.75rem;">Planner agent → Lesson agent → Quiz agent → Feedback agent. Adapts to student performance. RAG-powered curriculum from uploaded PDFs. Voice-enabled.</p>
+            </div>
+            <div style="padding:0.75rem 1rem; border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+              <strong style="color:var(--text)">Option C · Company Knowledge OS</strong>
+              <p style="color:var(--muted); margin-top:0.25rem; font-size:0.75rem;">RAG system that ingests Notion, Google Drive, PDFs, Slack exports. Employees ask questions, get answers with citations. HR, legal, and ops use cases. Deployable as SaaS.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-block" style="margin-top:1.25rem;">
+          <div class="hw-label">🎯 Graduation Criteria</div>
+          <p>Live public URL. GitHub repo with README. 5-minute demo video. Published case study. Eval suite with ≥15 test cases. Passes a mock technical interview with the instructor covering architecture decisions.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── SKILLS MATRIX ─── -->
+<section class="skills-section">
+  <div class="wrap">
+    <div class="section-label">Skills You'll Graduate With</div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:var(--accent)">Prompt Engineering</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>System Design</span><span>Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="92" style="background:var(--accent);width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Chain of Thought</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="88" style="background:var(--accent);width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Structured Output</span><span>Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="95" style="background:var(--accent);width:0%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:#a78bfa">AI Integration</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>API Architecture</span><span>Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="90" style="background:#a78bfa;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Function Calling</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85" style="background:#a78bfa;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Multi-Provider</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="80" style="background:#a78bfa;width:0%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:var(--accent-4)">RAG & Knowledge Systems</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Pipeline Design</span><span>Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="92" style="background:var(--accent-4);width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Vector Databases</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85" style="background:var(--accent-4);width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Chunking Strategy</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="82" style="background:var(--accent-4);width:0%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:#f87171">Agent Engineering</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>ReAct Agents</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85" style="background:#f87171;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Multi-Agent Systems</span><span>Intermediate+</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="75" style="background:#f87171;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>MCP Protocol</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="80" style="background:#f87171;width:0%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:#fbbf24">AI Automation</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>n8n Workflows</span><span>Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="90" style="background:#fbbf24;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Make / Zapier</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="82" style="background:#fbbf24;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Batch Pipelines</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="78" style="background:#fbbf24;width:0%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-title" style="color:#2dd4bf">Production Readiness</div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Evals & Testing</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="82" style="background:#2dd4bf;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>Cost Optimization</span><span>Advanced</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85" style="background:#2dd4bf;width:0%"></div></div></div>
+        <div class="skill-bar-row"><div class="skill-bar-label"><span>AI Observability</span><span>Intermediate+</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="75" style="background:#2dd4bf;width:0%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="wrap">
+    <p>AI Engineering Course · Master Edition · 2025–2026</p>
+    <p style="margin-top:0.5rem;">10 Phases · 43 Sessions · 16 Weeks · Built for the next 15 years</p>
+    <p class="footer-rule">→ Every phase builds on the last. Every project ships to production.</p>
+  </div>
+</footer>
+
+<script>
+  // Toggle phase accordion
+  function togglePhase(header) {
+    const block = header.closest('.phase-block');
+    block.classList.toggle('open');
+  }
+
+  // Animate skill bars when they come into view
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          const w = bar.dataset.width;
+          bar.style.transition = 'width 1.4s cubic-bezier(0.16, 1, 0.3, 1)';
+          bar.style.width = w + '%';
+        });
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.skill-card').forEach(card => observer.observe(card));
+</script>
+</body>
+</html>
